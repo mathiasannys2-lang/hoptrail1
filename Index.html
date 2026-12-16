@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d2b24" />
+  <title>Hoptrail</title>
+  <style>
+    :root {
+      --bg: #0d2b24;
+      --bg-card: #14352c;
+      --bg-soft: #1a4338;
+      --accent: #e8b923;
+      --accent-dim: #c9a01e;
+      --text: #f0f4f2;
+      --text-muted: #8fa89e;
+      --success: #3dd68c;
+      --danger: #ff6b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(8px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      position: relative;
+      gap: 0;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 4px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-soft);
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .gps-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-soft);
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .gps-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .gps-dot.on {
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Destination */
+    .destination {
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .dest-name {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .dest-address {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .hours {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Compass area */
+    .compass-section {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      margin: 8px 0 4px;
+      overflow: visible;
+    }
+
+    .heading-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .heading-label {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .heading-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .compass-wrap {
+      position: relative;
+      width: min(58vw, 220px);
+      height: min(58vw, 220px);
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .compass-ring {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(232,185,35,0.08) 58.5%, transparent 59%),
+        radial-gradient(circle at center, var(--bg-card) 0%, var(--bg) 100%);
+      border: 1px solid rgba(232,185,35,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .compass-ring::before {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      border: 1px solid rgba(143,168,158,0.15);
+    }
+    .compass-ring::after {
+      content: "";
+      position: absolute;
+      inset: 26%;
+      border-radius: 50%;
+      border: 1px solid rgba(143,168,158,0.12);
+    }
+
+    .degree-marks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.15s ease-out;
+    }
+
+    .tick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 8px;
+      margin-left: -1px;
+      background: rgba(143,168,158,0.45);
+      transform-origin: center calc(min(29vw, 110px));
+    }
+
+    .tick.major {
+      height: 13px;
+      background: rgba(232,185,35,0.75);
+    }
+
+    .cardinal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      margin-left: -11px;
+      margin-top: -11px;
+      transform-origin: center center;
+    }
+    .cardinal.n { color: var(--accent); }
+
+    .needle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 80px;
+      margin-left: -14px;
+      margin-top: -56px;
+      z-index: 5;
+      transition: transform 0.12s ease-out;
+      transform-origin: 50% 56px;
+      pointer-events: none;
+    }
+
+    .needle-arrow {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-bottom: 56px solid var(--accent);
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .needle-arrow::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 42px;
+      width: 0;
+      height: 0;
+      margin-left: -8px;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 22px solid #2a6b5a;
+    }
+
+    .center-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+    }
+
+    .gps-status {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      min-height: 16px;
+      padding: 0 4px;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+    .gps-status.error { color: var(--danger); }
+
+    .turn-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 2px;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .turn-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .turn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .turn-degrees {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    /* Next instruction */
+    .next-step {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .next-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .next-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .next-dist {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .next-desc {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--bg-soft);
+      color: var(--text);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #0d2b24;
+    }
+
+    /* Permission / start screen */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+      text-align: center;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    /* Compact on short screens */
+    @media (max-height: 700px) {
+      .compass-wrap {
+        width: min(48vw, 180px);
+        height: min(48vw, 180px);
+      }
+      .dest-name { font-size: 18px; }
+      .stat-value { font-size: 18px; }
+      .stat-card { padding: 8px 10px; }
+      .next-step { padding: 8px 10px; margin-bottom: 6px; }
+      .btn { padding: 12px; font-size: 14px; }
+      .compass-section { margin: 4px 0; }
+    }
+
+    .overlay h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .overlay p {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.45;
+      margin-bottom: 24px;
+      max-width: 300px;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Start / Permission overlay -->
+    <div id="overlay" class="overlay">
+      <h1>🍺 Hoptrail</h1>
+      <p>Wijs naar de dichtstbijzijnde brouwerij met je GPS en kompas.</p>
+      <button id="startBtn" class="btn btn-accent" style="width:100%;max-width:280px">Start navigatie</button>
+      <p id="statusMsg" class="status-msg"></p>
+    </div>
+
+    <!-- Main UI -->
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" id="backBtn" title="Stop">←</button>
+        <span class="title">Hoptrail</span>
+      </div>
+      <div class="gps-badge">
+        <span class="gps-dot" id="gpsDot"></span>
+        <span id="gpsText">GPS …</span>
+      </div>
+    </div>
+
+    <div class="destination">
+      <div class="label">Bestemming</div>
+      <div class="dest-name" id="destName">—</div>
+      <div class="dest-address" id="destAddress">—</div>
+      <div class="hours" id="destHours"></div>
+    </div>
+
+    <div class="compass-section">
+      <div class="heading-row">
+        <span class="heading-label">Apparaatrichting</span>
+        <span class="heading-value" id="deviceHeading">—°</span>
+      </div>
+
+      <div class="compass-wrap">
+        <div class="compass-ring">
+          <div class="degree-marks" id="degreeMarks">
+            <!-- ticks & cardinals injected by JS -->
+          </div>
+          <div class="needle" id="needle">
+            <div class="needle-arrow"></div>
+          </div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+
+      <div class="turn-row">
+        <div class="turn-hint">
+          <span class="turn-dot"></span>
+          <span id="turnText">Wacht op kompas…</span>
+        </div>
+        <div class="turn-degrees" id="turnDegrees"></div>
+      </div>
+      <div class="gps-status" id="gpsStatus">GPS wordt gezocht…</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="distance">—</div>
+        <div class="stat-label">te lopen</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="eta">—</div>
+        <div class="stat-label">gesch. looptijd</div>
+      </div>
+    </div>
+
+    <div class="next-step">
+      <div class="next-icon">↑</div>
+      <div class="next-text">
+        <div class="next-dist" id="nextDist">—</div>
+        <div class="next-desc" id="nextDesc">Richting bestemming</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="endBtn">Stop wandeling</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Brewery data (corrected coordinates) ----------
+    const BREWERIES = [
+      {
+        name: "De Koninck",
+        lat: 51.1996001,
+        lon: 4.4156007,
+        address: "Mechelsesteenweg 291, 2018 Antwerpen",
+        hours: "11:00 – 19:00"
+      },
+      {
+        name: "Antwerpse Brouw Compagnie",
+        lat: 51.2346474,
+        lon: 4.410779,
+        address: "Indiëstraat 21, 2000 Antwerpen",
+        hours: "12:00 – 23:00"
+      }
+    ];
+
+    // ---------- State ----------
+    let userLat = null;
+    let userLon = null;
+    let deviceHeading = null; // absolute degrees (0 = North)
+    let nearest = null;
+    let watchId = null;
+    let orientationSupported = false;
+
+    // ---------- DOM ----------
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const gpsDot = document.getElementById("gpsDot");
+    const gpsText = document.getElementById("gpsText");
+    const destName = document.getElementById("destName");
+    const destAddress = document.getElementById("destAddress");
+    const destHours = document.getElementById("destHours");
+    const deviceHeadingEl = document.getElementById("deviceHeading");
+    const degreeMarks = document.getElementById("degreeMarks");
+    const needle = document.getElementById("needle");
+    const turnText = document.getElementById("turnText");
+    const turnDegrees = document.getElementById("turnDegrees");
+    const distanceEl = document.getElementById("distance");
+    const etaEl = document.getElementById("eta");
+    const nextDist = document.getElementById("nextDist");
+    const nextDesc = document.getElementById("nextDesc");
+    const endBtn = document.getElementById("endBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    // ---------- Compass ticks ----------
+    function buildCompass() {
+      degreeMarks.innerHTML = "";
+      const size = degreeMarks.clientWidth || Math.min(window.innerWidth * 0.58, 220);
+      const origin = size / 2;
+
+      for (let i = 0; i < 360; i += 5) {
+        const tick = document.createElement("div");
+        tick.className = "tick" + (i % 30 === 0 ? " major" : "");
+        tick.style.transformOrigin = `center ${origin}px`;
+        tick.style.transform = `rotate(${i}deg)`;
+        degreeMarks.appendChild(tick);
+      }
+
+      const cardinals = [
+        { label: "N", deg: 0 },
+        { label: "E", deg: 90 },
+        { label: "S", deg: 180 },
+        { label: "W", deg: 270 }
+      ];
+      const dist = Math.max(origin - 18, origin * 0.78);
+      cardinals.forEach(c => {
+        const el = document.createElement("div");
+        el.className = "cardinal" + (c.label === "N" ? " n" : "");
+        el.textContent = c.label;
+        el.style.transform = `rotate(${c.deg}deg) translateY(-${dist}px) rotate(-${c.deg}deg)`;
+        degreeMarks.appendChild(el);
+      });
+    }
+
+    // Build after layout
+    requestAnimationFrame(() => {
+      buildCompass();
+      setTimeout(buildCompass, 100); // second pass after fonts/layout
+    });
+    window.addEventListener("resize", () => {
+      buildCompass();
+    });
+
+    // ---------- Geo helpers ----------
+    function toRad(d) { return d * Math.PI / 180; }
+    function toDeg(r) { return r * 180 / Math.PI; }
+
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // m
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function bearing(lat1, lon1, lat2, lon2) {
+      const φ1 = toRad(lat1), φ2 = toRad(lat2);
+      const Δλ = toRad(lon2 - lon1);
+      const y = Math.sin(Δλ) * Math.cos(φ2);
+      const x = Math.cos(φ1)*Math.sin(φ2) - Math.sin(φ1)*Math.cos(φ2)*Math.cos(Δλ);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function normalizeAngle(a) {
+      a = a % 360;
+      if (a > 180) a -= 360;
+      if (a < -180) a += 360;
+      return a;
+    }
+
+    function formatDistance(m) {
+      if (m < 1000) return Math.round(m) + " m";
+      return (m / 1000).toFixed(1) + " km";
+    }
+
+    function formatEta(m) {
+      // ~5 km/h walking
+      const minutes = Math.max(1, Math.round(m / 83.3));
+      if (minutes < 60) return minutes + " min";
+      const h = Math.floor(minutes / 60);
+      const min = minutes % 60;
+      return h + " u " + min + " min";
+    }
+
+    function findNearest(lat, lon) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const b of BREWERIES) {
+        const d = haversine(lat, lon, b.lat, b.lon);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { ...b, distance: d, bearing: bearing(lat, lon, b.lat, b.lon) };
+        }
+      }
+      return best;
+    }
+
+    // ---------- UI update ----------
+    const gpsStatus = document.getElementById("gpsStatus");
+
+    function updateUI() {
+      if (!nearest) return;
+
+      destName.textContent = nearest.name;
+      destAddress.textContent = nearest.address;
+      destHours.textContent = nearest.hours ? "Open: " + nearest.hours : "";
+
+      distanceEl.textContent = formatDistance(nearest.distance);
+      etaEl.textContent = formatEta(nearest.distance);
+
+      nextDist.textContent = formatDistance(nearest.distance);
+      nextDesc.textContent = "Richting " + nearest.name;
+
+      if (deviceHeading !== null) {
+        const relative = normalizeAngle(nearest.bearing - deviceHeading);
+        // Needle transform-origin is already at the pivot
+        needle.style.transform = `rotate(${relative}deg)`;
+
+        // Rotate the degree marks so N stays absolute
+        degreeMarks.style.transform = `rotate(${-deviceHeading}deg)`;
+
+        deviceHeadingEl.textContent = Math.round(deviceHeading).toString().padStart(3, "0") + "° " + headingLabel(deviceHeading);
+
+        const absRel = Math.abs(relative);
+        if (absRel < 8) {
+          turnText.textContent = "RECHTDOOR";
+          turnDegrees.textContent = "";
+        } else if (relative > 0) {
+          turnText.textContent = absRel < 25 ? "LICHTS RECHTS" : "DRAAI RECHTS";
+          turnDegrees.textContent = Math.round(absRel) + "° RECHTS";
+        } else {
+          turnText.textContent = absRel < 25 ? "LICHTS LINKS" : "DRAAI LINKS";
+          turnDegrees.textContent = Math.round(absRel) + "° LINKS";
+        }
+      }
+    }
+
+    function headingLabel(h) {
+      const dirs = ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"];
+      return dirs[Math.round(h / 45) % 8];
+    }
+
+    // ---------- Sensors ----------
+    function onPosition(pos) {
+      userLat = pos.coords.latitude;
+      userLon = pos.coords.longitude;
+      const acc = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : "?";
+
+      gpsDot.classList.add("on");
+      gpsText.textContent = "GPS AAN";
+      gpsStatus.classList.remove("error");
+      gpsStatus.textContent = `Locatie gevonden (±${acc} m)`;
+
+      nearest = findNearest(userLat, userLon);
+      updateUI();
+    }
+
+    function onPositionError(err) {
+      gpsDot.classList.remove("on");
+      gpsText.textContent = "GPS UIT";
+      gpsStatus.classList.add("error");
+
+      const isSecure = window.isSecureContext === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isChrome = /CriOS/.test(navigator.userAgent); // Chrome on iOS
+
+      let msg = "GPS-fout";
+      if (err.code === 1) {
+        if (!isSecure) {
+          msg = "Geen beveiligde verbinding. Open via HTTPS (niet file:// of http://).";
+        } else if (isIOS && isChrome) {
+          msg = "Locatie geweigerd. Instellingen → Chrome → Locatie → Toestaan. Of open in Safari.";
+        } else if (isIOS) {
+          msg = "Locatie geweigerd. Instellingen → Safari → Locatie → Toestaan.";
+        } else {
+          msg = "Locatietoegang geweigerd. Geef toestemming voor deze site.";
+        }
+      } else if (err.code === 2) {
+        msg = "Locatie niet beschikbaar. Zet Locatievoorzieningen aan.";
+      } else if (err.code === 3) {
+        msg = "GPS time-out. Wacht even, herlaad, of probeer buiten.";
+      } else {
+        msg = "GPS-fout: " + (err.message || err.code);
+      }
+
+      gpsStatus.textContent = msg;
+      statusMsg.textContent = msg;
+      statusMsg.classList.add("error");
+    }
+
+    function handleOrientation(event) {
+      // Prefer absolute heading on iOS
+      let heading = null;
+      if (typeof event.webkitCompassHeading === "number" && !isNaN(event.webkitCompassHeading)) {
+        heading = event.webkitCompassHeading; // 0 = North, clockwise
+      } else if (event.absolute === true && typeof event.alpha === "number") {
+        heading = (360 - event.alpha) % 360;
+      } else if (typeof event.alpha === "number") {
+        heading = (360 - event.alpha) % 360;
+      }
+
+      if (heading !== null && !isNaN(heading)) {
+        deviceHeading = heading;
+        orientationSupported = true;
+        updateUI();
+      }
+    }
+
+    async function requestOrientationPermission() {
+      if (typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          const state = await DeviceOrientationEvent.requestPermission();
+          if (state !== "granted") {
+            gpsStatus.textContent = "Kompas geweigerd – alleen GPS werkt.";
+            gpsStatus.classList.add("error");
+            return false;
+          }
+        } catch (e) {
+          gpsStatus.textContent = "Kompas kon niet starten: " + e.message;
+          gpsStatus.classList.add("error");
+          return false;
+        }
+      }
+      // Listen to both; iOS often fires deviceorientation with webkitCompassHeading
+      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.addEventListener("deviceorientation", handleOrientation, true);
+      return true;
+    }
+
+    function startWatching() {
+      if (!navigator.geolocation) {
+        gpsStatus.textContent = "Geolocation niet ondersteund in deze browser.";
+        gpsStatus.classList.add("error");
+        return;
+      }
+
+      // iOS/Chrome blokkeren geolocation buiten secure context
+      if (window.isSecureContext !== true) {
+        gpsStatus.classList.add("error");
+        gpsStatus.textContent = "Geen HTTPS. Upload de app naar Netlify/GitHub Pages of open via localhost.";
+        return;
+      }
+
+      gpsStatus.textContent = "GPS wordt gezocht… (even geduld)";
+      gpsStatus.classList.remove("error");
+
+      // First a single high-accuracy fix, then continuous watch
+      navigator.geolocation.getCurrentPosition(
+        onPosition,
+        onPositionError,
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+      );
+
+      watchId = navigator.geolocation.watchPosition(
+        onPosition,
+        onPositionError,
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 25000 }
+      );
+    }
+
+    function stopAll() {
+      if (watchId != null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      window.removeEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.removeEventListener("deviceorientation", handleOrientation, true);
+      overlay.classList.remove("hidden");
+      gpsDot.classList.remove("on");
+      gpsText.textContent = "GPS …";
+      gpsStatus.textContent = "";
+      gpsStatus.classList.remove("error");
+      statusMsg.textContent = "";
+      statusMsg.classList.remove("error");
+      deviceHeading = null;
+      nearest = null;
+    }
+
+    // ---------- Events ----------
+    startBtn.addEventListener("click", async () => {
+      statusMsg.textContent = "Toestemming vragen…";
+      statusMsg.classList.remove("error");
+
+      // Request orientation first (must be on user gesture on iOS)
+      await requestOrientationPermission();
+
+      startWatching();
+      overlay.classList.add("hidden");
+    });
+
+    endBtn.addEventListener("click", stopAll);
+    backBtn.addEventListener("click", stopAll);
+
+    // Initial message
+    if (window.isSecureContext !== true) {
+      statusMsg.textContent = "Let op: open via HTTPS of localhost. Anders blokkeert iPhone GPS + kompas.";
+      statusMsg.classList.add("error");
+    } else if (/CriOS/.test(navigator.userAgent)) {
+      statusMsg.textContent = "Tip: op iPhone werkt Safari vaak beter voor GPS + kompas dan Chrome.";
+    }
+  </script>
+</body>
+</html>
